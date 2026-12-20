@@ -1,0 +1,12 @@
+---
+// Tags something that is on main but not in the release VERSION names. It disappears by
+// itself once VERSION (src/config.ts) reaches `since`.
+import { unreleased } from "../config";
+
+interface Props {
+  since?: string;
+}
+const { since = "0.3.0" } = Astro.props;
+---
+
+{unreleased(since) && <span class="next-release" title={`On main; ships in v${since}`}>next release</span>}

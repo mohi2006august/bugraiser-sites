@@ -89,7 +89,7 @@ for (const step of SESSION) {
   </div>
   <pre class="screen" tabindex="0" aria-label="Recorded BugRaiser session"><span class="columns">{lines.map((line) => <span class="line" data-line data-typed={line.typed}>{line.segments.map((s) => s.typed ? <span class={s.className} data-type={s.text}>{s.text}</span> : s.className ? <span class={s.className}>{s.text}</span> : s.text)}{"\n"}</span>)}<span class="line" data-line><span class="prompt">$</span> <span class="cursor" aria-hidden="true"></span></span></span></pre>
   <figcaption>
-    {unreleased("0.3.0") && <span class="next-release">In main, ships in v0.3.0</span>}
+    {unreleased("0.3.0") && <span class="next-release">In main, ships in v0.3.0</span>}{" "}
     A real session, recorded from BugRaiser's main branch (commit <code>{RECORDED.commit}</code>)
     on {RECORDED.date} against a throwaway demo project, {RECORDED.project}. Output is shown as
     printed. The report draft's bracketed sections were filled in by hand before the last

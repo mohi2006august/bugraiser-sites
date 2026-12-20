@@ -1,0 +1,132 @@
+---
+// The safety model. Every claim here is checked against BugRaiser's code: the review gate
+// (src/review.rs), dry-run raising (src/cli.rs), the audit chain (src/store.rs), redaction
+// (src/redact.rs), authorization files (src/authz.rs, src/scan/web.rs), and the refusal
+// to send security findings to public issues (src/disclosure.rs).
+import Card from "../Card.astro";
+import Section from "./Section.astro";
+
+// The path every finding takes, in the terminal's status colours.
+const gate = [
+  { step: "scanned" },
+  { step: "needs-review", tone: "amber" },
+  { step: "approved", tone: "green" },
+  { step: "draft completed" },
+  { step: "--confirm", tone: "orange" },
+  { step: "sent" },
+];
+---
+
+<Section id="safety" label="$ bugraiser audit verify" title="Safe by design">
+  <p class="lead" slot="lead">
+    Nothing is reported without a human decision. A report goes out only after a person approves
+    the finding, completes the draft, and confirms.
+  </p>
+  <div class="body" data-reveal-group>
+    <ol class="gate" aria-label="The path every finding takes">
+      {gate.map(({ step, tone }) => <li><span class:list={["pill", tone]}>{step}</span></li>)}
+    </ol>
+    <ul class="cards">
+      <Card command="bugraiser review" title="A person decides">
+        <p>
+          Every scan result, import, and hand-added finding starts as <code>needs-review</code>.{" "}
+          <code>review</code> steps through them and records a decision only after you confirm it.
+        </p>
+      </Card>
+      <Card command="disclosure raise ID --confirm" title="A dry run until you confirm">
+        <p>
+          Raising a report prints exactly what would be sent. It goes out only for an approved
+          finding, from a completed draft, and only with <code>--confirm</code>.
+        </p>
+      </Card>
+      <Card command="bugraiser audit verify" title="A hash-chained audit log">
+        <p>
+          Creation, review, scans, drafts, and submissions are recorded with who did them, each
+          entry chained to the one before by SHA-256. Anchors catch a rewritten chain.
+        </p>
+      </Card>
+      <Card title="Secrets redacted first">
+        <p>
+          Bearer tokens, passwords in URLs, values of secret-like keys, and every credential format
+          the secret scanner knows are removed before anything is stored or sent.
+        </p>
+      </Card>
+      <Card command="scan site URL --authorization FILE" title="Written permission for websites">
+        <p>
+          Website scans need an authorization file naming the hosts and dates you may test. It is
+          checked on every connection and redirect; active probing needs{" "}
+          <code>allow_active = true</code> as well.
+        </p>
+      </Card>
+      <Card command="disclosure route ID" title="Private channels first">
+        <p>
+          <code>route</code> lists the project's private channels first. Security findings never go
+          to a public issue tracker: <code>raise</code> refuses, and points you to GitHub private
+          reporting, a confidential GitLab issue, or email.
+        </p>
+      </Card>
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .body {
+    margin-top: 2.5rem;
+  }
+
+  .gate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+
+  .gate li {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .gate li:not(:last-child)::after {
+    content: "→" / "";
+    margin: 0 0.55rem;
+    color: var(--muted);
+  }
+
+  .pill {
+    padding: 0.3rem 0.7rem;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .gate .amber {
+    color: var(--amber);
+    border-color: currentColor;
+  }
+
+  .gate .green {
+    color: var(--green);
+    border-color: currentColor;
+  }
+
+  .gate .orange {
+    color: var(--orange);
+    border-color: currentColor;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

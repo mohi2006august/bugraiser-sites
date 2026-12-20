@@ -1,6 +1,10 @@
 ---
+import Finds from "../components/sections/Finds.astro";
 import Hero from "../components/sections/Hero.astro";
+import Reports from "../components/sections/Reports.astro";
+import Safety from "../components/sections/Safety.astro";
 import Section from "../components/sections/Section.astro";
+import UseInCI from "../components/sections/UseInCI.astro";
 import Terminal from "../components/Terminal.astro";
 import Layout from "../layouts/Layout.astro";
 ---
@@ -16,29 +20,8 @@ import Layout from "../layouts/Layout.astro";
     <Terminal />
   </Section>
 
-  <Section id="safety" label="$ bugraiser audit verify" title="Safe by design">
-    <p class="lead" slot="lead">
-      A report goes out only after a person approves the finding, completes the draft, and confirms.
-    </p>
-  </Section>
-
-  <Section id="finds" label="$ bugraiser scan --help" title="What it finds">
-    <p class="lead" slot="lead">
-      Known advisories in your dependencies, committed secrets, and more, from code, websites you
-      are authorized to test, installed packages, and SBOMs.
-    </p>
-  </Section>
-
-  <Section id="reports" label="$ bugraiser disclosure route" title="Where reports go">
-    <p class="lead" slot="lead">
-      Private channels first: BugRaiser finds the right contact and drafts the report for it.
-    </p>
-  </Section>
-
-  <Section id="ci" label="uses: mohi2006august/BugRaiser" title="Use it in CI">
-    <p class="lead" slot="lead">
-      Scan every pull request with the GitHub Action or the container image. Findings still wait for
-      human review.
-    </p>
-  </Section>
+  <Safety />
+  <Finds />
+  <Reports />
+  <UseInCI />
 </Layout>

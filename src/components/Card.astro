@@ -1,0 +1,50 @@
+---
+// A card in a section's grid: a title, the command it is about (if any), and a short
+// text. The command follows the title in the page's reading order and shows above it.
+interface Props {
+  command?: string;
+  title: string;
+}
+const { command, title } = Astro.props;
+---
+
+<li class="card">
+  <h3>{title}</h3>
+  {command && <p class="command"><span aria-hidden="true">$ </span>{command}</p>}
+  <slot />
+</li>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem 1.25rem 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  h3 {
+    font-size: 1.1rem;
+  }
+
+  .command {
+    order: -1;
+    color: var(--orange);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .card :global(p:not(.command)) {
+    color: var(--muted);
+    font-size: 0.975rem;
+  }
+
+  .card :global(code) {
+    color: var(--text);
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+</style>

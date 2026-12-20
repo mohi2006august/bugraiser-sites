@@ -1,0 +1,125 @@
+---
+// What BugRaiser scans. Checked against BugRaiser's README, CHANGELOG, docs/COMMANDS.md,
+// and src/scan/ on main; items that are on main but not in the release VERSION names
+// carry a "next release" tag.
+import Card from "../Card.astro";
+import NextRelease from "../NextRelease.astro";
+import Section from "./Section.astro";
+
+// Lockfiles `scan repo` reads, and the release each first shipped in.
+const lockfiles = [
+  { name: "Cargo.lock" },
+  { name: "package-lock.json" },
+  { name: "pnpm-lock.yaml", since: "0.3.0" },
+  { name: "requirements.txt" },
+  { name: "poetry.lock" },
+  { name: "Pipfile.lock" },
+  { name: "uv.lock", since: "0.3.0" },
+  { name: "go.mod" },
+  { name: "Gemfile.lock" },
+  { name: "composer.lock" },
+];
+---
+
+<Section id="finds" label="$ bugraiser scan --help" title="What it finds">
+  <p class="lead" slot="lead">
+    Known advisories in your dependencies, committed secrets, and more: from code, from websites
+    you are authorized to test, from installed software, and from SBOMs.
+  </p>
+  <ul class="cards" data-reveal-group>
+    <Card command="scan repo PATH" title="Vulnerable dependencies">
+      <p>
+        Lockfiles checked against the OSV database, with CVSS scores.{" "}
+        <code>intel lookup</code> adds EPSS and CISA KEV context; <code>--offline</code> keeps
+        package names on your machine.
+      </p>
+      <ul class="chips" aria-label="Lockfiles read">
+        {
+          lockfiles.map(({ name, since }) => (
+            <li>
+              <code>{name}</code>
+              {since && <NextRelease since={since} />}
+            </li>
+          ))
+        }
+      </ul>
+    </Card>
+    <Card command="scan repo PATH" title="Committed secrets">
+      <p>
+        Built-in patterns for credentials committed to the code. Matches are redacted before they
+        are stored.
+      </p>
+    </Card>
+    <Card command="scan repo PATH --tool semgrep|trivy|gitleaks" title="Semgrep, Trivy, and gitleaks">
+      <p>
+        When installed, they run with a cleared environment and a timeout, and their results join
+        the same review queue. Compromised Trivy releases 0.69.4 to 0.69.6 are refused.
+      </p>
+    </Card>
+    <Card command="scan site URL --authorization FILE" title="Websites you may test">
+      <p>
+        The TLS certificate, security headers, cookie flags, CORS, the HTTP-to-HTTPS redirect,
+        security.txt, and two exposed-file probes. Ordinary GET requests, one second apart.
+      </p>
+    </Card>
+    <Card command="scan host" title="Installed software">
+      <p>
+        pip, global npm, and cargo packages, and Debian, Ubuntu, Alpine, AlmaLinux, and Rocky
+        system packages, checked against OSV.
+      </p>
+    </Card>
+    <Card command="scan sbom FILE" title="SBOMs">
+      <p>
+        CycloneDX and SPDX JSON files in. <code>sbom export</code> writes a CycloneDX 1.5 SBOM of
+        your lockfiles.
+      </p>
+    </Card>
+    <Card command="scan plugin PLUGIN" title="Your own scanners">
+      <p>
+        Plugins speak a JSON protocol over stdin and stdout, and run with a cleared environment, a
+        private working directory, a timeout, and output limits. The{" "}
+        <code>bugraiser-plugin</code> Rust crate handles the protocol. <NextRelease />
+      </p>
+    </Card>
+  </ul>
+</Section>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .chips code {
+    color: var(--text);
+    font-size: 0.8rem;
+  }
+
+  .chips :global(.next-release) {
+    margin: 0;
+    padding: 0 0.35rem;
+    font-size: 0.7rem;
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+// A titled code block with a Copy button. The button appears only where the Clipboard
+// API is available (src/scripts/copy.ts); the code is always selectable.
+interface Props {
+  /** Shown in the block's header, e.g. "Workflow steps". */
+  title: string;
+  code: string;
+}
+const { title, code } = Astro.props;
+---
+
+<figure class="code" data-code-block>
+  <figcaption>
+    <span>{title}</span>
+    <button type="button" class="copy" data-copy aria-label={`Copy: ${title}`} hidden>Copy</button>
+  </figcaption>
+  <pre><code>{code}</code></pre>
+  <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+</figure>
+
+<script>
+  import "../scripts/copy.ts";
+</script>
+
+<style>
+  .code {
+    margin: 0;
+    min-width: 0;
+  }
+
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.5rem 0.35rem 1rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  .copy {
+    padding: 0.2rem 0.7rem;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--muted);
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      transform var(--duration-press) var(--ease-out),
+      background-color var(--duration-press) ease;
+  }
+
+  .copy:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .copy:hover {
+      background: var(--bg);
+    }
+  }
+
+  pre {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 0 0 var(--radius) var(--radius);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+</style>

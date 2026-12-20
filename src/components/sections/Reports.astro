@@ -1,0 +1,157 @@
+---
+// Where reports go. Checked against docs/COMMANDS.md, docs/DISCLOSURE_POLICY.md, and
+// src/disclosure.rs on BugRaiser main: security findings are refused by every public
+// issue channel, and Bugzilla and Jira take them only with a security group or level.
+import NextRelease from "../NextRelease.astro";
+import Section from "./Section.astro";
+---
+
+<Section id="reports" label="$ bugraiser disclosure route" title="Where reports go">
+  <p class="lead" slot="lead">
+    Private channels first. BugRaiser finds the project's own reporting channel and drafts the
+    report for it; security findings never go to a public tracker.
+  </p>
+  <div class="routes" data-reveal-group>
+    <section class="group private" aria-labelledby="reports-private">
+      <h3 id="reports-private">Private, for security findings</h3>
+      <ul>
+        <li>
+          <span>GitHub private vulnerability reporting</span>
+          <code>github-private</code>
+        </li>
+        <li>
+          <span>A confidential GitLab issue, visible to project members</span>
+          <code>gitlab-confidential</code>
+        </li>
+        <li>
+          <span>Email, as an unsent <code>.eml</code> draft you send yourself</span>
+          <code>email</code>
+        </li>
+        <li>
+          <span>Bugzilla or Jira, once a security group or level is configured</span>
+          <code>bugzilla</code>
+          <code>jira</code>
+        </li>
+        <li>
+          <span>
+            HackerOne and Bugcrowd, as drafts laid out like their report forms, to paste in by hand.{" "}
+            <NextRelease />
+          </span>
+          <code>findings report ID hackerone|bugcrowd</code>
+        </li>
+      </ul>
+      <p class="note">Codes are <code>--channel</code> values for <code>disclosure raise</code>.</p>
+    </section>
+    <section class="group public" aria-labelledby="reports-public">
+      <h3 id="reports-public">Public, for non-security bugs only</h3>
+      <ul>
+        <li>
+          <span>GitHub, GitLab, and Codeberg issues. Security findings are refused here.</span>
+          <code>github-issue</code>
+          <code>gitlab-issue</code>
+          <code>codeberg-issue</code>
+        </li>
+        <li>
+          <span>
+            A public advisory draft, once the finding is fixed, disclosed, or 90 days have passed
+          </span>
+          <code>disclosure advisory ID</code>
+        </li>
+      </ul>
+    </section>
+    <section class="group route" aria-labelledby="reports-route">
+      <h3 id="reports-route">Finding the right contact</h3>
+      <p>
+        <code>disclosure route</code> lists reporting channels in disclosure-policy order: the
+        project's <code>SECURITY.md</code>, GitHub private reporting, GitLab, and the website's{" "}
+        <code>security.txt</code>.
+      </p>
+      <p>
+        From a package name on crates.io, npm, PyPI, RubyGems, Packagist, or Go, it takes the
+        package's GitHub or GitLab repository from the registry. <NextRelease />
+      </p>
+      <p>
+        With <code>--vendor</code>, it adds the vendor's CVE Numbering Authority contacts from the
+        CVE Program's published list. <NextRelease />
+      </p>
+    </section>
+  </div>
+</Section>
+
+<style>
+  .routes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .group {
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .private {
+    border-top: 3px solid var(--green);
+  }
+
+  .public {
+    border-top: 3px solid var(--amber);
+  }
+
+  .route {
+    grid-column: 1 / -1;
+  }
+
+  h3 {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.5rem;
+  }
+
+  li > span {
+    flex: 1 1 14rem;
+  }
+
+  li > code {
+    padding: 0.1rem 0.45rem;
+    color: var(--orange);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 0.78rem;
+  }
+
+  .route p,
+  .note {
+    color: var(--muted);
+  }
+
+  .route p + p {
+    margin-top: 0.6rem;
+  }
+
+  .note {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+
+  code {
+    color: var(--text);
+  }
+</style>

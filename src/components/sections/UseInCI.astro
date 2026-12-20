@@ -1,0 +1,136 @@
+---
+// The GitHub Action and the container image. The workflow steps are the snippet from
+// BugRaiser's README, with the release tag taken from VERSION; the image tag exists on GHCR.
+import { DOCS_URL, IMAGE, RELEASE_URL, REPO, REPO_URL, SECURITY_URL, TAG, VERSION } from "../../config";
+import CodeBlock from "../CodeBlock.astro";
+import Section from "./Section.astro";
+
+const workflow = [
+  "permissions:",
+  "  contents: read",
+  "  security-events: write",
+  "steps:",
+  "  - uses: actions/checkout@v4",
+  "  - id: bugraiser",
+  `    uses: ${REPO}@${TAG}`,
+  "    with:",
+  '      offline: "false"          # "true" keeps package names on the runner',
+  '      fail-on-findings: "false"',
+  "  - uses: github/codeql-action/upload-sarif@v3",
+  "    with:",
+  "      sarif_file: ${{ steps.bugraiser.outputs.sarif-file }}",
+].join("\n");
+
+const docker = `docker run --rm -v "$PWD:/work:ro" -v bugraiser-data:/data ${IMAGE}:${VERSION} scan repo /work --offline`;
+
+const links = [
+  { href: DOCS_URL, title: "Documentation", text: "Getting started, every command, configuration" },
+  { href: RELEASE_URL, title: `Release ${TAG}`, text: "Archives for 5 platforms, SHA256SUMS, attestations" },
+  { href: REPO_URL, title: "Source code", text: `github.com/${REPO}` },
+  { href: SECURITY_URL, title: "Security policy", text: "How to report a vulnerability in BugRaiser" },
+];
+---
+
+<Section id="ci" label={`uses: ${REPO}@${TAG}`} title="Use it in CI">
+  <p class="lead" slot="lead">
+    Scan every pull request with the GitHub Action or the container image. Findings go to code
+    scanning and still need human review; the action never reports anything to third parties.
+  </p>
+  <div class="body" data-reveal-group>
+    <div class="block">
+      <CodeBlock title="GitHub Action: workflow steps" code={workflow} />
+      <p class="note">
+        Inputs: <code>path</code>, <code>version</code>, <code>offline</code>,{" "}
+        <code>min-confidence</code>, <code>sarif-file</code>, <code>fail-on-findings</code>.
+        Outputs: <code>sarif-file</code> and <code>findings</code>, the count. The action
+        downloads the release for the runner's platform and checks its SHA-256 checksum before
+        running it.
+      </p>
+    </div>
+    <div class="block">
+      <CodeBlock title="Container image (Linux x86-64)" code={docker} />
+      <p class="note">
+        Findings are stored in the <code>/data</code> volume, and the image runs as an
+        unprivileged user.
+      </p>
+    </div>
+    <ul class="links">
+      {
+        links.map(({ href, title, text }) => (
+          <li>
+            <a href={href}>
+              <span class="title">{title}</span>
+              <span class="text">{text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .body {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .block {
+    min-width: 0;
+  }
+
+  .note {
+    max-width: 52rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .note code {
+    color: var(--text);
+  }
+
+  .links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: grid;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: border-color var(--duration-press) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .links a:hover {
+      border-color: var(--orange);
+    }
+  }
+
+  .title {
+    color: var(--orange);
+    font-weight: 700;
+  }
+
+  .title::after {
+    content: " →" / "";
+  }
+
+  .text {
+    color: var(--muted);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+</style>
