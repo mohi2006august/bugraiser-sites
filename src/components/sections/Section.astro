@@ -1,0 +1,18 @@
+---
+// A page section with its terminal-style label, heading, and lead paragraph.
+interface Props {
+  id: string;
+  label: string;
+  title: string;
+}
+const { id, label, title } = Astro.props;
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <p class="eyebrow" aria-hidden="true">{label}</p>
+    <h2 id={`${id}-title`}>{title}</h2>
+    <slot name="lead" />
+    <slot />
+  </div>
+</section>

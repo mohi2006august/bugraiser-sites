@@ -1,0 +1,20 @@
+{
+  "name": "bugraiser-sites",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Showcase website for BugRaiser",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "icons": "node scripts/icons.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.2"
+  }
+}

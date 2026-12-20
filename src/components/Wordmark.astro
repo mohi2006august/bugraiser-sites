@@ -1,0 +1,41 @@
+---
+// The BUGRAISER block-letter wordmark from the terminal home screen, with its
+// drop shadow, in the terminal's orange (208) and shadow (130). Cells are 1:2
+// like terminal characters. Decorative: the caller supplies the text alternative.
+import { runs, wordmarkCells } from "../data/wordmark.mjs";
+
+interface Props {
+  class?: string;
+}
+// The rest carries the caller's style scope, so its CSS can size the wordmark.
+const { class: className, ...rest } = Astro.props;
+
+const rows = wordmarkCells();
+const [cellWidth, cellHeight] = [10, 20];
+const fills: Record<string, string> = { o: "#ff8700", s: "#af5f00" };
+---
+
+<svg
+  {...rest}
+  class={className}
+  viewBox={`0 0 ${rows[0].length * cellWidth} ${rows.length * cellHeight}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    rows.flatMap((row, y) =>
+      runs(row)
+        .filter((run) => run.value !== " ")
+        .map((run) => (
+          <rect
+            x={run.start * cellWidth}
+            y={y * cellHeight}
+            width={run.length * cellWidth}
+            height={cellHeight}
+            fill={fills[run.value]}
+          />
+        )),
+    )
+  }
+</svg>

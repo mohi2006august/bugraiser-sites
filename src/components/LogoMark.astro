@@ -1,0 +1,22 @@
+---
+// The BugRaiser logo mark in the current text colour. Decorative: the caller
+// supplies the text alternative.
+import { HEIGHT, OUTLINES, WIDTH, toPath } from "../data/logo.mjs";
+
+interface Props {
+  class?: string;
+}
+// The rest carries the caller's style scope, so its CSS can size the mark.
+const { class: className, ...rest } = Astro.props;
+---
+
+<svg
+  {...rest}
+  class={className}
+  viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+>
+  {Object.values(OUTLINES).map((outline) => <path d={toPath(outline)} />)}
+</svg>

@@ -1,0 +1,40 @@
+---
+import LogoMark from "../components/LogoMark.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Page not found · BugRaiser" description="This page does not exist." noindex>
+  <section class="section not-found" aria-labelledby="not-found-title">
+    <div class="container">
+      <LogoMark class="mark" />
+      <p class="eyebrow" aria-hidden="true">error: no such page</p>
+      <h1 id="not-found-title">Page not found</h1>
+      <p class="lead">
+        Nothing lives at this address. The bug you are looking for may be on the home page.
+      </p>
+      <p class="back"><a href="/">Back to BugRaiser</a></p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .not-found {
+    min-height: 60vh;
+  }
+
+  .mark {
+    width: 5rem;
+    height: auto;
+    margin-bottom: 2rem;
+    color: var(--orange);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+  }
+
+  .back {
+    margin-top: 2rem;
+    font-weight: 700;
+  }
+</style>

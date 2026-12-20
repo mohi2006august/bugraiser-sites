@@ -1,0 +1,97 @@
+---
+import { RELEASE_URL, REPO_URL, TAG } from "../../config";
+import LogoMark from "../LogoMark.astro";
+import Wordmark from "../Wordmark.astro";
+
+const install = `cargo install --git ${REPO_URL} --tag ${TAG} --locked`;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container grid">
+    <div class="copy">
+      <h1 id="hero-title">
+        <span class="visually-hidden">BugRaiser</span>
+        <Wordmark class="wordmark" />
+      </h1>
+      <p class="pitch">Find, verify, and responsibly report vulnerabilities.</p>
+      <p class="lead">
+        An open-source Rust command-line tool that finds vulnerabilities and bugs, helps you verify
+        them, and drafts reports to the right private channel. Nothing is reported without a human
+        decision.
+      </p>
+      <div class="install">
+        <p class="install-label">
+          Install <a href={RELEASE_URL}>{TAG}</a> from source (Rust 1.89 or later)
+        </p>
+        <pre><code>{install}</code></pre>
+      </div>
+    </div>
+    <LogoMark class="mark" />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 10vw, 7rem);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .wordmark {
+    display: block;
+    width: min(100%, 38rem);
+    height: auto;
+  }
+
+  .pitch {
+    margin-top: 1.5rem;
+    font-size: clamp(1.35rem, 1rem + 1.6vw, 2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .install {
+    margin-top: 2rem;
+    max-width: 44rem;
+  }
+
+  .install-label {
+    margin-bottom: 0.5rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  pre {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .mark {
+    grid-row: 1;
+    justify-self: center;
+    width: min(50vw, 13rem);
+    height: auto;
+    color: var(--orange);
+  }
+
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .mark {
+      grid-column: 2;
+      width: 19rem;
+    }
+  }
+</style>
