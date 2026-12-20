@@ -1,0 +1,299 @@
+---
+// The Workflow section's terminal: the recorded session (src/data/demo-session.ts)
+// rendered in full with BugRaiser's own colours (src/shell.rs, findings_table).
+// src/scripts/terminal.ts replays it.
+import { unreleased } from "../config";
+import { RECORDED, SESSION } from "../data/demo-session";
+
+type Segment = { text: string; className?: string; typed?: boolean };
+type Line = { segments: Segment[]; typed?: "command" | "input" };
+
+const STATUS: Record<string, string> = {
+  "needs-review": "amber",
+  approved: "green",
+  submitted: "green",
+  acknowledged: "green",
+  fixed: "green",
+  disclosed: "green",
+};
+const SEVERITY: Record<string, string> = {
+  critical: "danger",
+  high: "danger",
+  medium: "amber",
+  moderate: "amber",
+};
+
+/** Cell text with the class on the words only, so a red background hugs the word. */
+function cell(text: string, className?: string): Segment[] {
+  const [, before, words, after] = /^(\s*)(.*?)(\s*)$/.exec(text) ?? ["", "", text, ""];
+  return [{ text: before }, { text: words, className }, { text: after }].filter((s) => s.text);
+}
+
+/** One printed line in the terminal's colours. */
+function colour(line: string): Segment[] {
+  if (/^[╭├╰]/.test(line)) return [{ text: line, className: "dim" }];
+  if (!line.startsWith("│")) return [{ text: line }];
+  const header = line.includes("STATUS") && line.includes("SEVERITY");
+  return line.split("│").flatMap((piece, column): Segment[] => {
+    const value = piece.trim();
+    const className = header
+      ? "bold"
+      : column === 2
+        ? (STATUS[value] ?? "dim")
+        : column === 3
+          ? (SEVERITY[value] ?? "dim")
+          : column === 1 || column === 6
+            ? "dim"
+            : undefined;
+    const separator: Segment[] = column > 0 ? [{ text: "│", className: "dim" }] : [];
+    return [...separator, ...cell(piece, className)];
+  });
+}
+
+const lines: Line[] = [];
+for (const step of SESSION) {
+  lines.push({
+    segments: [{ text: "$", className: "prompt" }, { text: " " }, { text: step.command, typed: true }],
+    typed: "command",
+  });
+  let current: Segment[] = [];
+  let typed: Line["typed"];
+  for (const chunk of step.output) {
+    if ("input" in chunk) {
+      current.push({ text: chunk.input, className: "input", typed: true });
+      typed = "input";
+      continue;
+    }
+    const parts = chunk.text.split("\n");
+    parts.forEach((part, index) => {
+      if (part) current.push(...colour(part));
+      if (index < parts.length - 1) {
+        lines.push({ segments: current, typed });
+        current = [];
+        typed = undefined;
+      }
+    });
+  }
+  if (current.length) lines.push({ segments: current, typed });
+}
+---
+
+<figure class="terminal" data-terminal>
+  <div class="bar">
+    <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+    <div class="controls">
+      <button type="button" data-action="skip">Skip to end</button>
+      <button type="button" data-action="toggle">Pause</button>
+      <button type="button" data-action="replay">Replay</button>
+    </div>
+  </div>
+  <pre class="screen" tabindex="0" aria-label="Recorded BugRaiser session"><span class="columns">{lines.map((line) => <span class="line" data-line data-typed={line.typed}>{line.segments.map((s) => s.typed ? <span class={s.className} data-type={s.text}>{s.text}</span> : s.className ? <span class={s.className}>{s.text}</span> : s.text)}{"\n"}</span>)}<span class="line" data-line><span class="prompt">$</span> <span class="cursor" aria-hidden="true"></span></span></span></pre>
+  <figcaption>
+    {unreleased("0.3.0") && <span class="next-release">In main, ships in v0.3.0</span>}
+    A real session, recorded from BugRaiser's main branch (commit <code>{RECORDED.commit}</code>)
+    on {RECORDED.date} against a throwaway demo project, {RECORDED.project}. Output is shown as
+    printed. The report draft's bracketed sections were filled in by hand before the last
+    command.
+  </figcaption>
+</figure>
+
+<script>
+  import "../scripts/terminal.ts";
+</script>
+
+<style>
+  .terminal {
+    margin: 2.5rem 0 0;
+  }
+
+  .bar,
+  .screen {
+    border: 1px solid var(--line);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .dots {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .dots span {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+
+  .dots span:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .dots span:nth-child(3) {
+    background: #28c840;
+  }
+
+  .controls {
+    display: none;
+    gap: 0.5rem;
+  }
+
+  [data-state="ready"] .controls,
+  [data-state="playing"] .controls,
+  [data-state="paused"] .controls,
+  [data-state="done"] .controls {
+    display: flex;
+  }
+
+  [data-state="ready"] [data-action="toggle"],
+  [data-state="ready"] [data-action="replay"],
+  [data-state="done"] [data-action="toggle"],
+  [data-state="done"] [data-action="skip"] {
+    display: none;
+  }
+
+  .controls button {
+    padding: 0.2rem 0.6rem;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--muted);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition:
+      transform var(--duration-press) var(--ease-out),
+      background-color var(--duration-press) ease;
+  }
+
+  .controls button:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .controls button:hover {
+      background: var(--bg);
+    }
+  }
+
+  .screen {
+    height: clamp(22rem, 62vh, 34rem);
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow: auto;
+    background: var(--bg);
+    border-radius: 0 0 var(--radius) var(--radius);
+    color: var(--text);
+    font-size: 0.75rem;
+    /* Tight, like a terminal, so the table's vertical borders join up. */
+    line-height: 1.2;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* The session was recorded in a 120-column terminal: long lines wrap at column 120, as
+     they did there, and the table fits exactly. Narrower screens scroll sideways. */
+  .columns {
+    display: block;
+    width: calc(120ch + 1px);
+  }
+
+  .screen:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (min-width: 48rem) {
+    .screen {
+      font-size: 0.875rem;
+    }
+  }
+
+  .prompt {
+    color: var(--orange);
+    font-weight: 700;
+  }
+
+  .dim {
+    color: var(--muted);
+  }
+
+  .bold,
+  .input {
+    font-weight: 700;
+  }
+
+  .amber {
+    color: var(--amber);
+  }
+
+  .green {
+    color: var(--green);
+  }
+
+  .danger {
+    background: var(--red);
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 1em;
+    vertical-align: text-bottom;
+    background: var(--white);
+    animation: cursor-blink 1.1s steps(1) infinite;
+  }
+
+  [data-typing] .cursor {
+    animation: none;
+  }
+
+  @keyframes cursor-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Tilted back, it lies flat as it scrolls in. The shorthand resets the timeline, so
+     animation-timeline must come after it. */
+  @keyframes terminal-tilt {
+    from {
+      transform: perspective(1400px) rotateX(14deg) scale(0.96);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .terminal {
+        transform-origin: 50% 100%;
+        animation: terminal-tilt both;
+        animation-timing-function: var(--ease-out);
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      animation: none;
+    }
+  }
+</style>
