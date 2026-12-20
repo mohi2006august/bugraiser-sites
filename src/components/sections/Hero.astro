@@ -1,6 +1,6 @@
 ---
 import { RELEASE_URL, REPO_URL, TAG } from "../../config";
-import LogoMark from "../LogoMark.astro";
+import HeroMark from "../HeroMark.astro";
 import Wordmark from "../Wordmark.astro";
 
 const install = `cargo install --git ${REPO_URL} --tag ${TAG} --locked`;
@@ -26,13 +26,14 @@ const install = `cargo install --git ${REPO_URL} --tag ${TAG} --locked`;
         <pre><code>{install}</code></pre>
       </div>
     </div>
-    <LogoMark class="mark" />
+    <HeroMark class="mark" />
   </div>
 </section>
 
 <style>
   .hero {
     padding-block: clamp(3rem, 10vw, 7rem);
+    overflow-x: clip;
   }
 
   .grid {
