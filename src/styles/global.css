@@ -24,6 +24,14 @@
   --page: 72rem;
   --gutter: clamp(1rem, 4vw, 2rem);
   --radius: 10px;
+
+  /* Motion. Entering and leaving: --ease-out. Moving on screen: --ease-in-out. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration-press: 160ms;  /* button press feedback */
+  --duration-fade: 200ms;   /* reduced-motion fades, small state changes */
+  --duration-enter: 500ms;  /* once-per-visit entrances (sections, hero copy) */
+  --duration-hero: 600ms;   /* the hero mark's entrance */
 }
 
 *,
@@ -160,12 +168,10 @@ samp {
   color: var(--bg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Reduced motion is handled per component: movement is dropped, short fades stay.
+   Components use this keyframe in their prefers-reduced-motion: reduce branch. */
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }
