@@ -175,3 +175,75 @@ samp {
     opacity: 0;
   }
 }
+
+/* Section entrances (src/scripts/reveal.ts). Hidden only while "pending", which only the
+   script sets; the transition lives on "shown", so hiding is instant and showing eases. */
+[data-reveal="pending"] .eyebrow {
+  opacity: 0;
+}
+
+[data-reveal="pending"] h2 {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+[data-reveal="pending"] .lead,
+[data-reveal="pending"] [data-reveal-group] > * {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+[data-reveal="shown"] .eyebrow,
+[data-reveal="shown"] h2,
+[data-reveal="shown"] .lead,
+[data-reveal="shown"] [data-reveal-group] > * {
+  transition:
+    opacity var(--duration-enter) var(--ease-out) var(--reveal-delay, 0ms),
+    transform var(--duration-enter) var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+[data-reveal] .lead {
+  --reveal-delay: 80ms;
+}
+
+/* Card grids: add data-reveal-group to the element whose children are the cards. */
+[data-reveal-group] > :nth-child(1) {
+  --reveal-delay: 140ms;
+}
+[data-reveal-group] > :nth-child(2) {
+  --reveal-delay: 200ms;
+}
+[data-reveal-group] > :nth-child(3) {
+  --reveal-delay: 250ms;
+}
+[data-reveal-group] > :nth-child(4) {
+  --reveal-delay: 290ms;
+}
+[data-reveal-group] > :nth-child(5) {
+  --reveal-delay: 320ms;
+}
+[data-reveal-group] > :nth-child(n + 6) {
+  --reveal-delay: 340ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="pending"] h2,
+  [data-reveal="pending"] .lead,
+  [data-reveal="pending"] [data-reveal-group] > * {
+    transform: none;
+  }
+
+  [data-reveal="shown"] .eyebrow,
+  [data-reveal="shown"] h2,
+  [data-reveal="shown"] .lead,
+  [data-reveal="shown"] [data-reveal-group] > * {
+    transition: opacity var(--duration-fade) ease;
+  }
+}
+
+@media print {
+  [data-reveal] * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
