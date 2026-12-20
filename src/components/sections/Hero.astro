@@ -94,4 +94,43 @@ const install = `cargo install --git ${REPO_URL} --tag ${TAG} --locked`;
       width: 19rem;
     }
   }
+
+  /* Entrance, once per visit. The wordmark's own print is in Wordmark.astro. */
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rise));
+    }
+  }
+
+  @keyframes hero-settle {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  .mark {
+    animation: hero-settle var(--duration-hero) var(--ease-out) 80ms both;
+  }
+
+  .pitch {
+    --rise: 8px;
+    animation: hero-rise var(--duration-enter) var(--ease-out) 120ms both;
+  }
+
+  .lead,
+  .install {
+    --rise: 6px;
+    animation: hero-rise var(--duration-enter) var(--ease-out) 180ms both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark,
+    .pitch,
+    .lead,
+    .install {
+      animation: fade var(--duration-fade) ease both;
+    }
+  }
 </style>

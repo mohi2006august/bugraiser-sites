@@ -12,7 +12,13 @@ const { class: className, ...rest } = Astro.props;
 
 const rows = wordmarkCells();
 const [cellWidth, cellHeight] = [10, 20];
-const fills: Record<string, string> = { o: "#ff8700", s: "#af5f00" };
+/** Rectangles for every run of one cell value: "o" lit, "s" shadow. */
+const rects = (value: string) =>
+  rows.flatMap((row, y) =>
+    runs(row)
+      .filter((run) => run.value === value)
+      .map((run) => ({ x: run.start * cellWidth, y: y * cellHeight, width: run.length * cellWidth })),
+  );
 ---
 
 <svg
@@ -23,19 +29,48 @@ const fills: Record<string, string> = { o: "#ff8700", s: "#af5f00" };
   aria-hidden="true"
   focusable="false"
 >
-  {
-    rows.flatMap((row, y) =>
-      runs(row)
-        .filter((run) => run.value !== " ")
-        .map((run) => (
-          <rect
-            x={run.start * cellWidth}
-            y={y * cellHeight}
-            width={run.length * cellWidth}
-            height={cellHeight}
-            fill={fills[run.value]}
-          />
-        )),
-    )
-  }
+  <g class="shadow" fill="#af5f00">
+    {rects("s").map((r) => <rect x={r.x} y={r.y} width={r.width} height={cellHeight} />)}
+  </g>
+  <g class="lit" fill="#ff8700">
+    {rects("o").map((r) => <rect x={r.x} y={r.y} width={r.width} height={cellHeight} />)}
+  </g>
 </svg>
+
+<style>
+  /* Printed one row at a time, like the terminal draws its banner. */
+  @keyframes wordmark-print {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /* The shadow drops one cell down and right into place. */
+  @keyframes wordmark-shadow {
+    from {
+      opacity: 0;
+      transform: translate(-10px, -20px);
+    }
+  }
+
+  svg {
+    animation: wordmark-print 360ms steps(6, jump-start) both;
+  }
+
+  .shadow {
+    animation: wordmark-shadow 240ms var(--ease-out) 300ms both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      animation: fade var(--duration-fade) ease both;
+    }
+
+    .shadow {
+      animation: none;
+    }
+  }
+</style>
