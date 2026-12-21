@@ -247,3 +247,15 @@ samp {
     transform: none !important;
   }
 }
+
+/* Marks a feature that is on main but not in the release the install commands use. */
+.next-release {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
