@@ -1,0 +1,59 @@
+---
+// The hero's logo mark: the flat SVG, replaced by a 3D version (src/scripts/hero-mark.js)
+// when motion is welcome and WebGL works. Decorative, like LogoMark.
+import LogoMark from "./LogoMark.astro";
+
+interface Props {
+  class?: string;
+}
+// The rest carries the caller's style scope, so its CSS can size and place the mark.
+const { class: className, ...rest } = Astro.props;
+---
+
+<div {...rest} class:list={["stage", className]} data-hero-mark>
+  <LogoMark class="flat" />
+</div>
+
+<script>
+  import "../scripts/hero-mark.js";
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    aspect-ratio: 356 / 429;
+  }
+
+  .flat {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  /* The canvas is larger than the stage so tilting never clips the logo. */
+  .stage :global(canvas) {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .stage[data-state="3d"] .flat {
+    opacity: 0;
+  }
+
+  .stage[data-state="3d"] :global(canvas) {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flat,
+    .stage :global(canvas) {
+      transition: opacity var(--duration-fade) ease;
+    }
+  }
+</style>
