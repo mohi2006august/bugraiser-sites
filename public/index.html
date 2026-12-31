@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BugRaiser: find security bugs and report them privately</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="BugRaiser is a free command-line tool that checks your code for known vulnerabilities and leaked secrets. You review every finding, and no report is sent until you approve it.">
+<meta name="theme-color" content="#d70000">
+<meta property="og:title" content="BugRaiser: find security bugs and report them privately">
+<meta property="og:description" content="A free command-line tool that checks your code for known vulnerabilities and leaked secrets. No report is sent until you approve it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bugraiser-sites.vercel.app/">
+<link rel="canonical" href="https://bugraiser-sites.vercel.app/">
+<link rel="icon" href="art/beetle.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/start.js"></script>
+<script src="js/site.js" defer></script>
+</head>
+<body>
+<svg class="symbols" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="beetle" viewBox="-1 -1 13 11" shape-rendering="crispEdges">
+    <path fill="var(--bug-line,#fff)" d="M3 -1h1v1h-1zM7 -1h1v1h-1zM2 0h7v1h-7zM3 1h5v1h-5zM2 2h7v1h-7zM0 3h11v1h-11zM-1 4h13v1h-13zM0 5h11v1h-11zM-1 6h13v1h-13zM0 7h11v1h-11zM2 8h7v1h-7zM3 9h5v1h-5z"/>
+    <path fill="#d70000" d="M2 3h3v1h-3zM6 3h3v1h-3zM1 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM1 5h4v1h-4zM6 5h4v1h-4zM1 6h1v1h-1zM3 6h2v1h-2zM6 6h2v1h-2zM9 6h1v1h-1zM2 7h3v1h-3zM6 7h3v1h-3zM3 8h2v1h-2zM6 8h2v1h-2z"/>
+    <path fill="var(--bug-dark,#140506)" d="M3 0h1v1h-1zM7 0h1v1h-1zM4 1h3v1h-3zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h1v1h-1zM7 4h2v1h-2zM10 4h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM5 7h1v1h-1zM5 8h1v1h-1z"/>
+    <path fill="#fff" d="M4 2h1v1h-1zM6 2h1v1h-1z"/>
+  </symbol>
+  <symbol id="wordmark" viewBox="0 0 61 12" shape-rendering="crispEdges">
+    <path fill="var(--word-shade)" d="M2 2h2v2h-2zM9 2h1v2h-1zM13 2h1v2h-1zM16 2h5v2h-5zM23 2h2v2h-2zM30 2h2v2h-2zM38 2h2v2h-2zM42 2h5v2h-5zM49 2h5v2h-5zM56 2h2v2h-2zM5 4h2v2h-2zM9 4h1v2h-1zM13 4h1v2h-1zM16 4h1v2h-1zM26 4h2v2h-2zM34 4h1v2h-1zM38 4h1v2h-1zM59 4h2v2h-2zM2 6h2v2h-2zM9 6h1v2h-1zM13 6h1v2h-1zM16 6h1v2h-1zM20 6h1v2h-1zM23 6h1v2h-1zM26 6h1v2h-1zM30 6h2v2h-2zM34 6h1v2h-1zM38 6h1v2h-1zM42 6h2v2h-2zM49 6h4v2h-4zM56 6h1v2h-1zM59 6h1v2h-1zM5 8h2v2h-2zM12 8h2v2h-2zM20 8h1v2h-1zM23 8h1v2h-1zM30 8h1v2h-1zM34 8h1v2h-1zM45 8h2v2h-2zM56 8h1v2h-1zM1 10h5v2h-5zM9 10h4v2h-4zM16 10h5v2h-5zM22 10h2v2h-2zM26 10h2v2h-2zM29 10h2v2h-2zM33 10h2v2h-2zM36 10h4v2h-4zM41 10h5v2h-5zM48 10h6v2h-6zM55 10h2v2h-2zM59 10h2v2h-2z"/>
+    <path fill="var(--word-face)" d="M0 0h5v2h-5zM7 0h2v2h-2zM11 0h2v2h-2zM15 0h5v2h-5zM21 0h5v2h-5zM29 0h4v2h-4zM35 0h4v2h-4zM41 0h5v2h-5zM47 0h6v2h-6zM54 0h5v2h-5zM0 2h2v2h-2zM4 2h2v2h-2zM7 2h2v2h-2zM11 2h2v2h-2zM14 2h2v2h-2zM21 2h2v2h-2zM25 2h2v2h-2zM28 2h2v2h-2zM32 2h2v2h-2zM36 2h2v2h-2zM40 2h2v2h-2zM47 2h2v2h-2zM54 2h2v2h-2zM58 2h2v2h-2zM0 4h5v2h-5zM7 4h2v2h-2zM11 4h2v2h-2zM14 4h2v2h-2zM17 4h3v2h-3zM21 4h5v2h-5zM28 4h6v2h-6zM36 4h2v2h-2zM41 4h4v2h-4zM47 4h5v2h-5zM54 4h5v2h-5zM0 6h2v2h-2zM4 6h2v2h-2zM7 6h2v2h-2zM11 6h2v2h-2zM14 6h2v2h-2zM18 6h2v2h-2zM21 6h2v2h-2zM24 6h2v2h-2zM28 6h2v2h-2zM32 6h2v2h-2zM36 6h2v2h-2zM44 6h2v2h-2zM47 6h2v2h-2zM54 6h2v2h-2zM57 6h2v2h-2zM0 8h5v2h-5zM8 8h4v2h-4zM15 8h5v2h-5zM21 8h2v2h-2zM25 8h2v2h-2zM28 8h2v2h-2zM32 8h2v2h-2zM35 8h4v2h-4zM40 8h5v2h-5zM47 8h6v2h-6zM54 8h2v2h-2zM58 8h2v2h-2z"/>
+  </symbol>
+  <symbol id="copy" viewBox="0 0 20 20"><path d="M7 7V4.5A1.5 1.5 0 0 1 8.500 3h7A1.500 1.500 0 0 1 17 4.500v7a1.500 1.500 0 0 1-1.500 1.500H13M4.500 7h7A1.500 1.500 0 0 1 13 8.500v7a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3 15.500v-7A1.500 1.500 0 0 1 4.500 7Z" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/></symbol>
+  <symbol id="done" viewBox="0 0 20 20"><path d="m4 10.500 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" data-on="red">
+  <a class="brand" href="#top"><svg class="bug" aria-hidden="true"><use href="#beetle"/></svg>BugRaiser</a>
+  <nav id="menu" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#install">Install</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="btn btn-nav" href="https://github.com/mohi2006august/BugRaiser">View on GitHub</a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top" data-ground="red">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="hero-text">
+    <h1>Find security bugs and <br class="wide">report them privately</h1>
+    <p>BugRaiser is a free command-line tool that checks your code for known vulnerabilities and leaked secrets. No report leaves your computer until you approve it.</p>
+    <div class="actions">
+      <div class="command">
+        <code>cargo install --git https://github.com/mohi2006august/BugRaiser --locked</code>
+        <button class="copy" type="button" aria-label="Copy the install command"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+      </div>
+      <a class="btn btn-white" href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/GETTING_STARTED.md">Read the guide</a>
+    </div>
+  </div>
+
+  <div class="demo" id="demo">
+    <div class="tabs" role="tablist" aria-label="See BugRaiser at work">
+      <button type="button" role="tab" id="tab-scan" aria-controls="view-scan" aria-selected="true">Scan</button>
+      <button type="button" role="tab" id="tab-review" aria-controls="view-review" aria-selected="false" tabindex="-1">Review</button>
+      <button type="button" role="tab" id="tab-report" aria-controls="view-report" aria-selected="false" tabindex="-1">Report</button>
+    </div>
+    <div class="stand">
+      <svg class="bug peek" aria-hidden="true"><use href="#beetle"/></svg>
+      <div class="window">
+        <div class="bar"><span>~/shop</span><span>Sample project</span></div>
+
+        <div class="view" id="view-scan" role="tabpanel" aria-labelledby="tab-scan" tabindex="0">
+          <p class="cmd">bugraiser scan repo .</p>
+          <p>Found 1 lockfiles listing 1 packages.<br>OSV: 6 vulnerable dependency findings.<br>Secret patterns: 1 matches.<br>Stored 7 new findings for review; skipped 0 already stored and 0 below <span class="nb">--min-confidence.</span></p>
+          <p class="cmd">bugraiser findings list</p>
+          <table>
+            <thead><tr><th scope="col">ID</th><th scope="col">STATUS</th><th scope="col">SEVERITY</th><th scope="col">CONF</th><th scope="col">TITLE</th><th scope="col">TARGET</th></tr></thead>
+            <tbody>
+              <tr><td>141a8d04</td><td>needs-review</td><td class="high">high</td><td>0.90</td><td>Jinja2 sandbox escape via string formatting (Jinja2@2.10)</td><td>./requirements.txt</td></tr>
+              <tr><td>51e2a5a6</td><td>needs-review</td><td class="high">high</td><td>0.80</td><td>Possible secret committed: aws-access-key-id</td><td>./settings.py</td></tr>
+              <tr><td>5620cab0</td><td>needs-review</td><td>medium</td><td>0.90</td><td>Jinja vulnerable to HTML attribute injection when passing user input as keys to xmlattr filter (Jinja2@2.10)</td><td>./requirements.txt</td></tr>
+              <tr><td>6a0d017c</td><td>needs-review</td><td>medium</td><td>0.90</td><td>Regular Expression Denial of Service (ReDoS) in Jinja2 (Jinja2@2.10)</td><td>./requirements.txt</td></tr>
+              <tr><td>6eb822ef</td><td>needs-review</td><td>medium</td><td>0.90</td><td>Jinja2 vulnerable to sandbox breakout through attr filter selecting format method (Jinja2@2.10)</td><td>./requirements.txt</td></tr>
+              <tr><td>c48960d6</td><td>needs-review</td><td>medium</td><td>0.90</td><td>Jinja has a sandbox breakout through indirect reference to format method (Jinja2@2.10)</td><td>./requirements.txt</td></tr>
+              <tr><td>fe64e252</td><td>needs-review</td><td>medium</td><td>0.90</td><td>Jinja vulnerable to HTML attribute injection when passing user input as keys to xmlattr filter (Jinja2@2.10)</td><td>./requirements.txt</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="view" id="view-review" role="tabpanel" aria-labelledby="tab-review" tabindex="0">
+          <p class="cmd">bugraiser review</p>
+          <div class="screen" aria-live="polite">
+            <p>Finding 1 of 7 that need review</p>
+            <dl>
+              <dt>ID</dt><dd>141a8d04-3ac9-4147-967c-878e091af26a</dd>
+              <dt>Title</dt><dd><b>Jinja2 sandbox escape via string formatting (Jinja2@2.10)</b></dd>
+              <dt>Status</dt><dd>needs-review</dd>
+              <dt>Target</dt><dd>./requirements.txt</dd>
+              <dt>Component</dt><dd>PyPI:Jinja2@2.10</dd>
+              <dt>Severity</dt><dd class="high">high</dd>
+              <dt>CVSS</dt><dd>7.7</dd>
+              <dt>References</dt><dd>CVE-2019-10906, GHSA-462w-v97r-4m45, PYSEC-2019-217</dd>
+              <dt>Details</dt><dd>In Pallets Jinja before 2.10.1, `str.format_map` allows a sandbox escape. Fixed versions: 2.10.1</dd>
+            </dl>
+          </div>
+          <div class="keys" role="group" aria-label="Your decision"></div>
+        </div>
+
+        <div class="view" id="view-report" role="tabpanel" aria-labelledby="tab-report" tabindex="0">
+          <p class="cmd">bugraiser disclosure raise 51e2 <span class="nb">--channel github-private</span> <span class="nb">--repository example/shop</span> <span class="nb">--report report.md</span></p>
+          <p><b>Dry run: nothing was sent.</b><br>Channel: GithubPrivate<br>Destination: example/shop</p>
+          <div class="doc">
+            <p><b># Private vulnerability report draft</b></p>
+            <p><b>## Technical details and reproduction</b><br>A key that matches the AWS access key format was committed in settings.py on line 1. It was revoked before this report.</p>
+            <p><b>## Impact</b><br>Anyone who can read the repository could have used the key until it was revoked.</p>
+            <p><b>## Suggested fix</b><br>Load the key from the environment and add settings.py to the secret scan in CI.</p>
+          </div>
+          <p>Re-run with --confirm to send exactly this report.</p>
+        </div>
+      </div>
+    </div>
+    <p class="caption">A recorded run on a sample project with one outdated package and a fake AWS key. Some lines are left out.</p>
+  </div>
+</section>
+
+<section class="files" aria-labelledby="files-title" data-ground="white">
+  <div class="files-card">
+    <div class="files-lead">
+      <h2 id="files-title">Works with the lockfiles you already have</h2>
+      <p>Run one command in your project folder and BugRaiser finds them. <span class="nb">pnpm-lock.yaml</span> and <span class="nb">uv.lock</span> were added after the 0.2.0 release, so they need the Cargo install.</p>
+    </div>
+    <ul>
+      <li><code>Cargo.lock</code><span>Rust</span></li>
+      <li><code>package-lock.json</code><span>npm</span></li>
+      <li><code>pnpm-lock.yaml</code><span>pnpm</span></li>
+      <li><code>requirements.txt</code><span>pip</span></li>
+      <li><code>poetry.lock</code><span>Poetry</span></li>
+      <li><code>Pipfile.lock</code><span>Pipenv</span></li>
+      <li><code>uv.lock</code><span>uv</span></li>
+      <li><code>go.mod</code><span>Go</span></li>
+      <li><code>Gemfile.lock</code><span>Bundler</span></li>
+      <li><code>composer.lock</code><span>Composer</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="steps" id="how" data-ground="white">
+  <h2>How a finding becomes a report</h2>
+
+  <article class="step">
+    <div class="art art-scan">
+      <dl class="ui targets">
+        <div><dt>A project folder</dt><dd><code>bugraiser scan repo .</code></dd></div>
+        <div><dt>This computer</dt><dd><code>bugraiser scan host</code></dd></div>
+        <div><dt>A package list (SBOM)</dt><dd><code>bugraiser scan sbom bom.json</code></dd></div>
+        <div><dt>A website you may test</dt><dd><code>bugraiser scan site https://example.com <span class="nb">--authorization</span> <span class="nb">authorization.toml</span></code></dd></div>
+      </dl>
+    </div>
+    <div class="step-text">
+      <h3>Scan code, packages and websites</h3>
+      <p>Start with a project folder, your own computer or a package list. BugRaiser can also check a website, but only one you have written permission to test.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <div class="art art-decide">
+      <div class="ui term log">
+        <p class="cmd">bugraiser findings show 51e2</p>
+        <p>Audit trail:</p>
+        <ol>
+          <li><span>09:08:37</span> <b>created</b> [cli] repository scan</li>
+          <li><span>09:13:46</span> <b>approved</b> [cli:you]</li>
+          <li><span>09:14:00</span> <b>report-drafted</b> [cli:you] report.md</li>
+          <li><span>09:14:00</span> <b>submitted</b> [cli:you]</li>
+        </ol>
+        <p class="cmd">bugraiser audit verify</p>
+        <p>Audit chain intact: 10 entries verified.</p>
+      </div>
+    </div>
+    <div class="step-text">
+      <h3>Decide on each finding</h3>
+      <p>Every result waits for a person. Approve it, reject it, or mark it as a duplicate or a false positive. Each decision goes into a log, and you can check that the log is intact.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <div class="art art-tell">
+      <div class="ui route">
+        <p>BugRaiser looks in this order</p>
+        <ol>
+          <li><span>The project’s <code>SECURITY.md</code></span></li>
+          <li>Private reporting on GitHub or GitLab</li>
+          <li><span>The website’s <code>security.txt</code></span></li>
+          <li>A bug bounty or disclosure program</li>
+          <li>The package registry or the vendor’s CVE contact</li>
+        </ol>
+        <p class="route-last">If there is no contact, it suggests a public issue that asks for one and gives no details.</p>
+      </div>
+    </div>
+    <div class="step-text">
+      <h3>Find the right person to tell</h3>
+      <p>BugRaiser looks for the security contact a project has published. It shows where it found each one, so you can check it yourself before you write.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <div class="art art-send">
+      <div class="ui draft">
+        <p class="draft-name">report.md</p>
+        <p><b>Technical details and reproduction</b></p>
+        <p><mark>[Add verified root cause and minimal, non-destructive reproduction steps.]</mark></p>
+        <p><b>Impact</b></p>
+        <p><mark>[Describe the realistic confidentiality, integrity, or availability impact.]</mark></p>
+        <div class="term"><p><b class="high">error:</b> complete or remove this section before sending: [Add verified root cause and minimal, non-destructive reproduction steps.]</p></div>
+      </div>
+    </div>
+    <div class="step-text">
+      <h3>Send only a finished report</h3>
+      <p>You complete the draft yourself, and BugRaiser refuses it while a section is still empty. Then it shows you the exact report. Only <code>--confirm</code> sends it.</p>
+    </div>
+  </article>
+</section>
+
+<section class="fork" aria-labelledby="fork-title" data-ground="white">
+  <h2 id="fork-title">Upgrade for known bugs, report the new ones</h2>
+  <p class="sub">A package’s maintainers already know about its published advisories. BugRaiser reminds you to upgrade instead of reporting them again.</p>
+  <div class="fork-map">
+    <div class="fork-in"><b>7 findings</b><span>in the sample project</span></div>
+    <div class="fork-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="branch" id="versions">
+      <h3>Already published</h3>
+      <p>Pick a Jinja2 version to see its published advisories.</p>
+      <div class="bars" role="group" aria-label="Jinja2 version">
+        <button type="button" aria-pressed="true" data-v="2.10" data-n="6"><i></i><b>6</b><span>2.10</span></button>
+        <button type="button" aria-pressed="false" data-v="2.11.3" data-n="4"><i></i><b>4</b><span>2.11.3</span></button>
+        <button type="button" aria-pressed="false" data-v="3.0.0" data-n="5"><i></i><b>5</b><span>3.0.0</span></button>
+        <button type="button" aria-pressed="false" data-v="3.1.3" data-n="4"><i></i><b>4</b><span>3.1.3</span></button>
+        <button type="button" aria-pressed="false" data-v="3.1.4" data-n="3"><i></i><b>3</b><span>3.1.4</span></button>
+        <button type="button" aria-pressed="false" data-v="3.1.5" data-n="1"><i></i><b>1</b><span>3.1.5</span></button>
+        <button type="button" aria-pressed="false" data-v="3.1.6" data-n="0"><i></i><b>0</b><span>3.1.6</span></button>
+      </div>
+      <div class="advisories" aria-live="polite">
+        <p><b>Jinja2 2.10 has 6 published advisories.</b> Upgrade to 3.1.6 to clear them all.</p>
+        <ul>
+          <li><code>CVE-2019-10906</code><span>fixed in 2.10.1</span></li>
+          <li><code>CVE-2020-28493</code><span>fixed in 2.11.3</span></li>
+          <li><code>CVE-2024-22195</code><span>fixed in 3.1.3</span></li>
+          <li><code>CVE-2024-34064</code><span>fixed in 3.1.4</span></li>
+          <li><code>CVE-2024-56326</code><span>fixed in 3.1.5</span></li>
+          <li><code>CVE-2025-27516</code><span>fixed in 3.1.6</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="branch branch-new">
+      <h3>New</h3>
+      <p>No advisory covers this leaked key, so a person has to act on it.</p>
+      <div class="term leak">
+        <p class="bar"><span>settings.py</span><span>line 1</span></p>
+        <p>AWS_ACCESS_KEY_ID = <span class="hidden-key" role="img" aria-label="hidden key">████████████████████</span></p>
+      </div>
+      <blockquote>A value matching this secret pattern was found. BugRaiser did not store the value. Confirm whether it is a live credential; if so, revoke and rotate it before reporting.</blockquote>
+      <ol>
+        <li>Revoke the key and make a new one.</li>
+        <li>Approve the finding and finish the draft.</li>
+        <li>Send it to the project’s private contact.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="note">Advisory counts from OSV on December 31, 2026.</p>
+</section>
+
+<section class="slab" id="privacy" data-ground="red">
+  <div class="slab-in">
+    <div class="slab-text">
+      <h2>What leaves your computer</h2>
+      <p>Findings, decisions and evidence stay in one SQLite file on your disk. BugRaiser has no telemetry. These are the only commands that use the network.</p>
+      <button class="switch" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i><span>Scan with <code>--offline</code></span></button>
+    </div>
+    <table class="wire">
+      <thead><tr><th scope="col">Command</th><th scope="col">What it sends</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        <tr id="wire-repo"><th scope="row"><code>scan repo<span class="flag"> --offline</span></code></th><td>Package names, versions and ecosystems</td><td>api.osv.dev</td></tr>
+        <tr><th scope="row"><code>scan host</code> <code>scan sbom</code></th><td>Package names, versions and ecosystems</td><td>api.osv.dev</td></tr>
+        <tr><th scope="row"><code>scan site</code></th><td>A TLS handshake and ordinary page requests, one a second. With <code class="nb">--active</code>, also a harmless marker</td><td>Only the site you may test</td></tr>
+        <tr><th scope="row"><code>findings verify</code></th><td>The same as the scan that found it</td><td>The same place</td></tr>
+        <tr><th scope="row"><code>intel lookup</code></th><td>An advisory ID and its CVE aliases</td><td>api.osv.dev, api.first.org, cisa.gov</td></tr>
+        <tr><th scope="row"><code>disclosure route</code></th><td>The repository, package or site name</td><td>GitHub, GitLab, the package registry or the site</td></tr>
+        <tr><th scope="row"><code>disclosure duplicates</code></th><td>The repository name, advisory IDs and up to six words from the title</td><td>GitHub</td></tr>
+        <tr><th scope="row"><code>disclosure raise <span class="nb">--confirm</span></code></th><td>The report you approved, with its title and severity</td><td>The tracker you choose</td></tr>
+      </tbody>
+    </table>
+    <p class="slab-note">Tools you add with <code>--tool</code>, such as Semgrep or Trivy, may make their own requests. <a class="nb" href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/PRIVACY.md">Read the privacy page</a></p>
+  </div>
+</section>
+
+<section class="install" id="install" data-ground="white">
+  <h2>Install BugRaiser</h2>
+  <div class="install-card" id="installer">
+    <div class="tabs tabs-pale" role="tablist" aria-label="Way to install">
+      <button type="button" role="tab" id="tab-cargo" aria-controls="with-cargo" aria-selected="true">Cargo</button>
+      <button type="button" role="tab" id="tab-release" aria-controls="with-release" aria-selected="false" tabindex="-1">Download</button>
+      <button type="button" role="tab" id="tab-docker" aria-controls="with-docker" aria-selected="false" tabindex="-1">Docker</button>
+      <button type="button" role="tab" id="tab-action" aria-controls="with-action" aria-selected="false" tabindex="-1">GitHub Action</button>
+    </div>
+    <div class="ways">
+      <div role="tabpanel" id="with-cargo" aria-labelledby="tab-cargo" tabindex="0">
+        <p>Builds the newest version from source, with everything on this page. Needs Rust 1.89 or later.</p>
+        <div class="command"><code>cargo install --git https://github.com/mohi2006august/BugRaiser --locked</code><button class="copy" type="button" aria-label="Copy the Cargo command"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+      </div>
+      <div role="tabpanel" id="with-release" aria-labelledby="tab-release" tabindex="0">
+        <p>Get version 0.2.0 from <a href="https://github.com/mohi2006august/BugRaiser/releases">the releases page</a>, then check the file before you run it.</p>
+        <div class="command"><code>sha256sum -c SHA256SUMS --ignore-missing</code><button class="copy" type="button" aria-label="Copy the checksum command"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+      </div>
+      <div role="tabpanel" id="with-docker" aria-labelledby="tab-docker" tabindex="0">
+        <p>A Linux x86-64 image. It can read your project but not change it, and it keeps findings in a volume.</p>
+        <div class="command"><code>docker run --rm -v "$PWD:/work:ro" -v bugraiser-data:/data ghcr.io/mohi2006august/bugraiser scan repo /work --offline</code><button class="copy" type="button" aria-label="Copy the Docker command"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+      </div>
+      <div role="tabpanel" id="with-action" aria-labelledby="tab-action" tabindex="0">
+        <p>Scans your own repository in CI and can upload results to code scanning. <a href="https://github.com/mohi2006august/BugRaiser#github-action">See the full workflow</a></p>
+        <div class="command"><code>uses: mohi2006august/BugRaiser@v0.2.0</code><button class="copy" type="button" aria-label="Copy the workflow line"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+      </div>
+    </div>
+    <div class="platforms">
+      <h3>Release downloads</h3>
+      <ul>
+        <li><b>Linux</b>x86-64 and ARM64</li>
+        <li><b>macOS</b>Apple silicon and Intel</li>
+        <li><b>Windows</b>x86-64</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="home" aria-labelledby="home-title" data-ground="white">
+  <div class="home-card">
+    <h2 id="home-title">One home screen in your terminal</h2>
+    <p>Run <code>bugraiser</code> on its own to see what still needs review and type any other command. This screen was added after the 0.2.0 release, so it needs the Cargo install.</p>
+    <div class="actions">
+      <a class="btn btn-white" href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/COMMANDS.md">See all commands</a>
+      <a class="btn btn-line" href="#install">Install BugRaiser</a>
+    </div>
+    <div class="window">
+      <div class="bar"><span>~/shop</span><span>Sample project</span></div>
+      <div class="view">
+        <p class="cmd">bugraiser</p>
+        <div class="banner">
+          <div><p><b>Welcome to</b></p><svg class="wordmark" role="img" aria-label="BugRaiser"><use href="#wordmark"/></svg><p class="dim">v0.2.0 · review before you report</p></div>
+          <svg class="bug" aria-hidden="true"><use href="#beetle"/></svg>
+        </div>
+        <p>Find, review, and responsibly report vulnerabilities. Type a command below, or <b class="high">/help</b> for help. Nothing is ever sent without your review.</p>
+        <p>○ Database ~/bugraiser.db · 7 findings, 7 need review: <b class="high">/review</b><br>○ Responsible-use rules not accepted; website scans need <b class="high nb">/init --accept-responsible-use</b><br>○ No GitHub token; needed only to submit reports to GitHub</p>
+        <div class="prompt"><p>~/shop</p><p class="box"><b class="high">&gt;</b> <i class="caret"></i></p><p class="dim">/scan repo . &nbsp;·&nbsp; /review &nbsp;·&nbsp; /findings list &nbsp;·&nbsp; /help &nbsp;·&nbsp; /quit</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="questions" id="questions" data-ground="white">
+  <h2>Common questions</h2>
+  <div class="qa">
+    <div><h3>Can I scan any website?</h3><p>Only sites you own or have written permission to test. BugRaiser asks for an authorization file and refuses addresses outside it.</p></div>
+    <div><h3>Does it attack anything?</h3><p>No. It confirms problems with small, harmless checks. It has no exploit code and never tries to get in.</p></div>
+    <div><h3>Can it send a report by itself?</h3><p>No. You approve the finding, finish the draft and add <code>--confirm</code>. There is no command to send reports in bulk.</p></div>
+    <div><h3>Does it work offline?</h3><p>Partly. With <code>--offline</code> it still looks for leaked secrets. Checking packages and sending reports need the network.</p></div>
+    <div><h3>Can I run it in CI?</h3><p>Yes, on your own repositories. The GitHub Action never reports your findings to anyone else.</p></div>
+    <div><h3>What if a project has no private contact?</h3><p>Open a short public issue that asks for one. Leave out every technical detail.</p></div>
+    <div><h3>Why did it miss a bug I know about?</h3><p>Scanners have limits. Open an issue with a safe example so that coverage can improve.</p></div>
+    <div><h3>Can I earn a bounty?</h3><p>Only through a program that offers one, and by its rules. Never demand payment or threaten to publish.</p></div>
+  </div>
+</section>
+
+<section class="build" aria-labelledby="build-title" data-ground="white">
+  <svg class="bug" aria-hidden="true"><use href="#beetle"/></svg>
+  <div>
+    <h2 id="build-title">Help build BugRaiser</h2>
+    <p>BugRaiser is open source under MIT or Apache-2.0, at your choice. It has not reached version 1.0, so a new minor version can still change how commands work.</p>
+    <ul>
+      <li><a href="https://github.com/mohi2006august/BugRaiser/blob/main/ROADMAP.md">Open the roadmap</a><span>What is done and what comes next</span></li>
+      <li><a href="https://github.com/mohi2006august/BugRaiser/blob/main/CONTRIBUTING.md">Read how to contribute</a><span>Setup, tests and sign-off</span></li>
+      <li><a href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/PLUGIN_GUIDE.md">Write a scanner plugin</a><span>Add your own checks</span></li>
+      <li><a href="https://github.com/mohi2006august/BugRaiser/blob/main/SECURITY.md">Report a flaw in BugRaiser</a><span>Privately, the same way</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="clock" id="timeline" aria-labelledby="clock-title" data-ground="white">
+  <div class="clock-stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="clock-text">
+      <h2 id="clock-title">A report starts a 90-day clock</h2>
+      <ol>
+        <li><h3>Day 0</h3><p>You send the report privately.</p></li>
+        <li><h3>Day 7</h3><p>If nobody has replied, send one <span class="nb">follow-up</span> through another channel.</p></li>
+        <li><h3>Day 90</h3><p>By default you can now publish. Allow 14 more days if the vendor is making progress.</p></li>
+      </ol>
+      <p class="clock-note"><code>bugraiser disclosure status</code> shows both dates for every report you send.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" data-ground="red">
+  <div class="foot-in">
+    <div class="foot-lead">
+      <h2>Scan your first project</h2>
+      <div class="command"><code>cargo install --git https://github.com/mohi2006august/BugRaiser --locked</code><button class="copy" type="button" aria-label="Copy the install command"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+    </div>
+    <nav aria-label="Documentation">
+      <h3>Documentation</h3>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/GETTING_STARTED.md">Getting started</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/COMMANDS.md">Commands</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/CONFIGURATION.md">Configuration</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/RESPONSIBLE_USE.md">Responsible use</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/docs/DISCLOSURE_POLICY.md">Disclosure policy</a>
+    </nav>
+    <nav aria-label="Project">
+      <h3>Project</h3>
+      <a href="https://github.com/mohi2006august/BugRaiser">GitHub</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/releases">Releases</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/LICENSE-MIT">MIT license</a>
+      <a href="https://github.com/mohi2006august/BugRaiser/blob/main/LICENSE-APACHE">Apache-2.0 license</a>
+    </nav>
+    <p class="credit">Advisory data from <a href="https://osv.dev">OSV</a> and the <a href="https://github.com/advisories">GitHub Advisory Database</a>, CC BY 4.0.</p>
+  </div>
+  <svg class="wordmark" viewBox="0 0 61 9" aria-hidden="true"><use href="#wordmark" width="61" height="12"/></svg>
+</footer>
+
+<p class="said" role="status" aria-live="polite"></p>
+</body>
+</html>

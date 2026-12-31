@@ -1,79 +1,49 @@
 # BugRaiser website
 
-The showcase site for [BugRaiser](https://github.com/mohi2006august/BugRaiser), an open-source
-Rust tool that finds vulnerabilities and bugs, helps verify them, and drafts reports to the right
-private channel. The documentation lives in the main repository and is published at
-<https://mohi2006august.github.io/BugRaiser/>; this site links to it rather than copying it.
+The public website for [BugRaiser](https://github.com/mohi2006august/BugRaiser), an open-source
+Rust command-line tool that finds vulnerabilities and helps you report them privately.
 
-Built with [Astro](https://astro.build/) as plain static pages and hand-written CSS. Deployed on
-Vercel.
+It is a static site: plain HTML, CSS and JavaScript, with no build step and no dependencies.
 
 ## Run it
 
-Needs Node.js 24.
-
 ```sh
-npm ci
-npm run dev       # http://localhost:4321
+python3 -m http.server 8000 --directory public
 ```
 
-Astro sends anonymous usage data from the command line unless told not to. Set
-`ASTRO_TELEMETRY_DISABLED=1` in your shell to turn it off (CI does).
+Then open <http://localhost:8000>.
 
-## Build
+## Files
 
-```sh
-npm run build     # writes dist/
-npm run preview   # serves dist/ locally
-```
+- `public/index.html`: all the text and sections.
+- `public/404.html`: the page for addresses that don't exist.
+- `public/css/site.css`: the colours, type and spacing are the variables at the top.
+- `public/js/site.js`: tabs, copy buttons, the review demo, the version picker, the `--offline`
+  switch and the 90-day scene. The page reads fully without it.
+- `public/art/`: pixel pictures. `python3 tools/make_art.py public/art` redraws them (needs numpy
+  and Pillow). Change the colours at the top of that script to recolour them.
+- `public/fonts/`: Familjen Grotesk and JetBrains Mono, with their licences. Keep the licence
+  files next to the fonts.
+- `brand/logo-original.png`: the original BugRaiser logo.
+
+## Keep it true
+
+The terminal output on the page comes from real runs of BugRaiser on a small sample project,
+shortened where the page says so. The advisory counts are from OSV on December 31, 2026. Update
+both when BugRaiser's output or the Jinja2 advisories change.
 
 ## Deploy (Vercel)
 
-1. In Vercel, **Add New → Project**, import `mohi2006august/bugraiser-sites`, and keep the
-   detected framework (Astro). `vercel.json` sets the install command (`npm ci`), the build, the
-   output folder, and the security headers.
-2. Leave Vercel Analytics and Speed Insights off: the site promises no trackers.
-3. Every push to `main` deploys to production; other branches get preview deployments.
+`vercel.json` serves `public/` as it is and sets the security headers. Every push to `main`
+deploys to production.
 
-### Moving to a custom domain
-
-1. Add the domain under the Vercel project's **Settings → Domains**.
-2. Change `SITE_URL` in [`src/config.ts`](src/config.ts). Canonical and Open Graph URLs come from
-   it.
-3. `Strict-Transport-Security` in `vercel.json` has no `includeSubDomains`; add it only if every
-   subdomain of the new domain serves HTTPS.
-
-## Changing what the page says
-
-- **New BugRaiser release:** change `VERSION` in [`src/config.ts`](src/config.ts). Install
-  commands, the Action snippet, and links follow it, and "next release" tags disappear from
-  features that shipped in that version.
-- **Logo:** [`src/data/logo.mjs`](src/data/logo.mjs) holds the mark as vector outlines, redrawn
-  from [`brand/logo-original.png`](brand/logo-original.png). After changing it, run
-  `npm run icons` to regenerate the favicons in `public/`.
-- **Wordmark:** [`src/data/wordmark.mjs`](src/data/wordmark.mjs) holds the block letters from
-  BugRaiser's terminal home screen (`src/shell.rs`).
-
-Every claim on the page must be true of BugRaiser's code today: no invented findings, numbers,
-users, or testimonials.
-
-## Security choices
-
-- **Few, pinned dependencies.** One direct dependency (`astro`), exact versions, and a committed
-  lockfile. CI installs with `npm ci` and runs `npm audit signatures`. `.npmrc` turns off
-  dependency install scripts.
-- **No third parties.** No analytics, trackers, external fonts, or CDNs. The page loads only its
-  own files.
-- **Strict headers.** `vercel.json` sends a Content-Security-Policy that allows only the site's
-  own scripts, styles, and images. Astro is configured to emit no inline scripts or styles, so
-  the policy needs no `unsafe-inline`.
-- **Pinned CI.** The workflow pins every action to a full commit SHA, with read-only permissions.
-- **Known advisory:** `npm audit` reports `css-what` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942,
-  GHSA-9j36-46c5-8qff) through Astro's `svgo`. It is a build-time dependency, used at most on
-  this repository's own SVG files, and nothing from it reaches visitors. It will clear when Astro
-  updates `svgo`.
+- The Content-Security-Policy allows only the site's own files. Inline scripts and `style="…"`
+  attributes are blocked, so put them in `public/js/` and `public/css/`.
+- Leave Vercel Analytics and Speed Insights off: the site loads nothing from other hosts.
+- For a custom domain, change the canonical and `og:url` addresses in `public/index.html`.
 
 ## License
 
 Dual-licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
-[MIT license](LICENSE-MIT) at your option, like BugRaiser itself.
+[MIT license](LICENSE-MIT) at your option, like BugRaiser itself. The fonts have their own licence,
+the SIL Open Font License, in `public/fonts/`.
