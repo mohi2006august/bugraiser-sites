@@ -32,6 +32,16 @@ The terminal output on the page comes from real runs of BugRaiser on a small sam
 shortened where the page says so. The advisory counts are from OSV on December 31, 2026. Update
 both when BugRaiser's output or the Jinja2 advisories change.
 
+## Deploy (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes `public/` to
+<https://mohi2006august.github.io/bugraiser-sites/> on every push to `main`. It needs
+**Settings > Pages > Source** set to **GitHub Actions**.
+
+- `public/404.html` uses `/bugraiser-sites/` paths, because it is shown at any address. At the root
+  of a domain (Vercel or a custom domain), change them back to `/`.
+- GitHub Pages does not send the security headers in `vercel.json`; only Vercel does.
+
 ## Deploy (Vercel)
 
 `vercel.json` serves `public/` as it is and sets the security headers. Every push to `main`
